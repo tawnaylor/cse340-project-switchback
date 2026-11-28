@@ -77,3 +77,12 @@ export async function updateName(id, firstName, lastName) {
 export async function updatePassword(id, passwordHash) {
   await pool.query('UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2', [passwordHash, id]);
 }
+
+export async function listByRoles(roles) {
+  const { rows } = await pool.query(
+    `SELECT u.id, u.first_name, u.last_name FROM users u JOIN roles r ON r.id = u.role_id
+     WHERE r.name = ANY($1::text[]) ORDER BY u.first_name, u.last_name`,
+    [roles]
+  );
+  return rows;
+}

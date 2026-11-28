@@ -1,0 +1,37 @@
+<section>
+  <p><a href="/director">&larr; Dashboard</a></p>
+  <h1>Roster: <%= race.name %></h1>
+
+  <% if (!registrations.length) { %>
+    <p class="empty">No registrations yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Runner</th><th>Distance</th><th>Bib</th><th>Registered</th><th>Emergency contact</th><th>Status</th></tr></thead>
+        <tbody>
+          <% registrations.forEach((r) => { %>
+            <tr>
+              <td><%= r.first_name %> <%= r.last_name %><br><small><%= r.email %></small></td>
+              <td><%= r.label %></td>
+              <td><%= r.bib_number ?? '-' %></td>
+              <td><%= formatDate(r.created_at) %></td>
+              <td><%= r.emergency_contact_name %><br><small><%= r.emergency_contact_phone %></small></td>
+              <td>
+                <form action="/director/registrations/<%= r.id %>/status" method="POST" class="role-form">
+                  <%- include('../partials/csrf') %>
+                  <label class="sr-only" for="status-<%= r.id %>">Status for <%= r.first_name %></label>
+                  <select id="status-<%= r.id %>" name="status">
+                    <% statuses.forEach((s) => { %>
+                      <option value="<%= s %>" <%= r.status === s ? 'selected' : '' %>><%= statusLabel(s) %></option>
+                    <% }) %>
+                  </select>
+                  <button type="submit" class="btn btn-small">Save</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>

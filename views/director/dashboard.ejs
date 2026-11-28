@@ -1,7 +1,29 @@
 <section>
   <h1>Race director dashboard</h1>
-  <div class="grid-2">
-    <article class="card"><h2>My races</h2><p class="muted">Create and manage your races here. Coming soon.</p></article>
-    <article class="card"><h2>Registrants</h2><p class="muted">Review and check in runners. Coming soon.</p></article>
-  </div>
+  <p><a class="btn" href="/director/races/new">Create a race</a></p>
+
+  <% if (!races.length) { %>
+    <p class="empty">You have no races yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Race</th><th>Date</th><th>Status</th><th>Registered</th><% if (currentUser.role === 'admin') { %><th>Director</th><% } %><th></th></tr></thead>
+        <tbody>
+          <% races.forEach((r) => { %>
+            <tr>
+              <td><a href="/races/<%= r.id %>"><%= r.name %></a></td>
+              <td><%= formatDate(r.race_date) %></td>
+              <td><span class="badge"><%= statusLabel(r.status) %></span></td>
+              <td><%= r.registrations %></td>
+              <% if (currentUser.role === 'admin') { %><td><%= r.director_name || 'Unassigned' %></td><% } %>
+              <td>
+                <a href="/director/races/<%= r.id %>/edit">Edit</a> |
+                <a href="/director/races/<%= r.id %>/roster">Roster</a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
 </section>

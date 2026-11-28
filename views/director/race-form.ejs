@@ -1,0 +1,119 @@
+<% const selected = [].concat(values.terrainIds ?? []).map(String); %>
+<section>
+  <p><a href="/director">&larr; Dashboard</a></p>
+  <h1><%= isEdit ? 'Edit race' : 'New race' %></h1>
+  <%- include('../partials/errors') %>
+
+  <form action="<%= formAction %>" method="POST" class="form" novalidate>
+    <%- include('../partials/csrf') %>
+    <div class="field"><label for="name">Race name</label><input id="name" name="name" required maxlength="150" value="<%= values.name || '' %>"></div>
+    <div class="field"><label for="description">Description</label><textarea id="description" name="description" maxlength="5000"><%= values.description || '' %></textarea></div>
+    <div class="field-row">
+      <div class="field"><label for="raceDate">Race date</label><input id="raceDate" name="raceDate" type="date" required value="<%= values.raceDate || '' %>"></div>
+      <div class="field"><label for="startTime">Start time</label><input id="startTime" name="startTime" type="time" value="<%= values.startTime || '' %>"></div>
+    </div>
+    <div class="field"><label for="locationName">Location (park or trailhead)</label><input id="locationName" name="locationName" required maxlength="150" value="<%= values.locationName || '' %>"></div>
+    <div class="field-row">
+      <div class="field"><label for="city">City</label><input id="city" name="city" required maxlength="80" value="<%= values.city || '' %>"></div>
+      <div class="field"><label for="state">State (2 letters)</label><input id="state" name="state" required maxlength="2" value="<%= values.state || '' %>"></div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty" name="difficulty">
+          <% ['easy', 'moderate', 'hard', 'extreme'].forEach((d) => { %>
+            <option value="<%= d %>" <%= values.difficulty === d ? 'selected' : '' %>><%= d %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field"><label for="elevationGainFt">Elevation gain (ft)</label><input id="elevationGainFt" name="elevationGainFt" type="number" min="0" value="<%= values.elevationGainFt ?? '' %>"></div>
+    </div>
+    <div class="field"><label for="registrationDeadline">Registration deadline</label><input id="registrationDeadline" name="registrationDeadline" type="date" value="<%= values.registrationDeadline || '' %>"></div>
+
+    <fieldset class="field">
+      <legend>Terrain</legend>
+      <% terrains.forEach((t) => { %>
+        <label><input type="checkbox" name="terrainIds" value="<%= t.id %>" <%= selected.includes(String(t.id)) ? 'checked' : '' %>> <%= t.name %></label>
+      <% }) %>
+    </fieldset>
+
+    <% if (currentUser.role === 'admin') { %>
+      <div class="field">
+        <label for="directorId">Race director</label>
+        <select id="directorId" name="directorId">
+          <% directors.forEach((d) => { %>
+            <option value="<%= d.id %>" <%= String(values.directorId ?? currentUser.id) === String(d.id) ? 'selected' : '' %>><%= d.first_name %> <%= d.last_name %></option>
+          <% }) %>
+        </select>
+      </div>
+    <% } %>
+
+    <button type="submit" class="btn"><%= isEdit ? 'Save changes' : 'Create draft' %></button>
+  </form>
+
+  <% if (isEdit) { %>
+    <h2>Status: <span class="badge"><%= statusLabel(race.status) %></span></h2>
+    <div class="actions">
+      <% const moves = { draft: [['published', 'Publish']], published: [['draft', 'Back to draft'], ['completed', 'Mark completed']], cancelled: [], completed: [] }; %>
+      <% (moves[race.status] || []).forEach(([status, label]) => { %>
+        <form action="/director/races/<%= race.id %>/status" method="POST" class="inline-form">
+          <%- include('../partials/csrf') %><input type="hidden" name="status" value="<%= status %>">
+          <button type="submit" class="btn btn-small"><%= label %></button>
+        </form>
+      <% }) %>
+      <% if (['draft', 'published'].includes(race.status)) { %>
+        <form action="/director/races/<%= race.id %>/status" method="POST" class="inline-form" data-confirm="Cancel this race? All open registrations will be cancelled.">
+          <%- include('../partials/csrf') %><input type="hidden" name="status" value="cancelled">
+          <button type="submit" class="btn btn-small btn-ghost">Cancel race</button>
+        </form>
+      <% } %>
+      <a class="btn btn-small btn-ghost" href="/director/races/<%= race.id %>/roster">View roster</a>
+    </div>
+
+    <h2>Distances</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Label</th><th>Km</th><th>Price ($)</th><th>Capacity</th><th>Cutoff (h)</th><th></th></tr></thead>
+        <tbody>
+          <% distances.forEach((d) => { const f = 'distance-' + d.id; %>
+            <tr>
+              <td><input form="<%= f %>" name="label" value="<%= d.label %>" required maxlength="40" aria-label="Label"></td>
+              <td><input form="<%= f %>" name="distanceKm" type="number" step="0.1" min="0.1" value="<%= d.distance_km %>" required aria-label="Kilometers"></td>
+              <td><input form="<%= f %>" name="price" type="number" step="0.01" min="0" value="<%= (d.price_cents / 100).toFixed(2) %>" required aria-label="Price"></td>
+              <td><input form="<%= f %>" name="capacity" type="number" min="1" value="<%= d.capacity %>" required aria-label="Capacity"></td>
+              <td><input form="<%= f %>" name="cutoffHours" type="number" step="0.1" min="0.1" value="<%= d.cutoff_hours ?? '' %>" aria-label="Cutoff hours"></td>
+              <td>
+                <%# Inputs in this row join this form through their form="..." attribute (a form cannot wrap a table row). %>
+                <form id="<%= f %>" action="/director/races/<%= race.id %>/distances/<%= d.id %>" method="POST" class="inline-form">
+                  <%- include('../partials/csrf') %>
+                  <button type="submit" class="btn btn-small">Save</button>
+                </form>
+                <small><%= d.taken %> taken</small>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% distances.forEach((d) => { %>
+      <form action="/director/races/<%= race.id %>/distances/<%= d.id %>/delete" method="POST" class="inline-form" data-confirm="Delete the <%= d.label %> distance?">
+        <%- include('../partials/csrf') %><button type="submit" class="link-button">Delete <%= d.label %></button>
+      </form>
+    <% }) %>
+
+    <h3>Add a distance</h3>
+    <form action="/director/races/<%= race.id %>/distances" method="POST" class="form" novalidate>
+      <%- include('../partials/csrf') %>
+      <div class="field-row">
+        <div class="field"><label for="newLabel">Label (like 50K)</label><input id="newLabel" name="label" required maxlength="40"></div>
+        <div class="field"><label for="newKm">Kilometers</label><input id="newKm" name="distanceKm" type="number" step="0.1" min="0.1" required></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="newPrice">Price ($)</label><input id="newPrice" name="price" type="number" step="0.01" min="0" required></div>
+        <div class="field"><label for="newCap">Capacity</label><input id="newCap" name="capacity" type="number" min="1" required></div>
+      </div>
+      <div class="field"><label for="newCutoff">Cutoff (hours, optional)</label><input id="newCutoff" name="cutoffHours" type="number" step="0.1" min="0.1"></div>
+      <button type="submit" class="btn">Add distance</button>
+    </form>
+  <% } %>
+</section>
