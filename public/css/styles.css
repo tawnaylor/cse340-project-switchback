@@ -331,3 +331,8 @@ input[type='radio'], input[type='checkbox'] { width: auto; }
 .review { border-bottom: 1px solid var(--line); padding-block: 1rem; }
 .review p { margin: 0.25rem 0; }
 .review-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+
+.qty { width: 5rem; }
+.timeline { list-style: none; margin: 0; padding-left: 1.25rem; border-left: 3px solid var(--moss); }
+.timeline li { margin-bottom: 1rem; }
+.cart-total { text-align: right; font-size: 1.3rem; font-weight: 800; margin: 1rem 0; }

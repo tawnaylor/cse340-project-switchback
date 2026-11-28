@@ -1,0 +1,17 @@
+<section class="narrow">
+  <h1>Checkout</h1>
+  <ul>
+    <% lines.forEach((l) => { %>
+      <li><%= l.quantity %> x <%= l.name %> (size <%= l.size %>) - <%= formatPrice(l.lineTotal) %></li>
+    <% }) %>
+  </ul>
+  <p class="cart-total">Total: <%= formatPrice(total) %></p>
+
+  <form action="/checkout" method="POST" class="form" novalidate>
+    <%- include('../partials/csrf') %>
+    <div class="field"><label for="shippingName">Name</label><input id="shippingName" name="shippingName" required maxlength="100" value="<%= values.shippingName || '' %>"></div>
+    <div class="field"><label for="shippingAddress">Shipping address</label><textarea id="shippingAddress" name="shippingAddress" required maxlength="300"><%= values.shippingAddress || '' %></textarea></div>
+    <p class="muted">This is a school project. No payment is collected.</p>
+    <button type="submit" class="btn">Place order</button>
+  </form>
+</section>

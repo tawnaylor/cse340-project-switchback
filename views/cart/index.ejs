@@ -1,0 +1,39 @@
+<section>
+  <h1>Your cart</h1>
+  <% if (!lines.length) { %>
+    <p class="empty">Your cart is empty. <a href="/products">Browse the shop</a></p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Size</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+          <% lines.forEach((l) => { %>
+            <tr>
+              <td><a href="/products/<%= l.product_id %>"><%= l.name %></a></td>
+              <td><%= l.size %></td>
+              <td><%= formatPrice(l.price_cents) %></td>
+              <td>
+                <form action="/cart/update" method="POST" class="role-form">
+                  <%- include('../partials/csrf') %>
+                  <input type="hidden" name="variantId" value="<%= l.id %>">
+                  <input class="qty" name="quantity" type="number" min="0" max="10" value="<%= l.quantity %>" aria-label="Quantity">
+                  <button type="submit" class="btn btn-small btn-ghost">Update</button>
+                </form>
+              </td>
+              <td><%= formatPrice(l.lineTotal) %></td>
+              <td>
+                <form action="/cart/remove" method="POST" class="inline-form">
+                  <%- include('../partials/csrf') %>
+                  <input type="hidden" name="variantId" value="<%= l.id %>">
+                  <button type="submit" class="link-button">Remove</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <p class="cart-total">Total: <%= formatPrice(total) %></p>
+    <p class="center"><a class="btn" href="/checkout">Checkout</a></p>
+  <% } %>
+</section>

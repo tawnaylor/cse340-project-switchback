@@ -9,10 +9,46 @@
       <dt>Role</dt><dd><span class="badge"><%= currentUser.role %></span></dd>
       <dt>Member since</dt><dd><%= new Date(currentUser.created_at).toLocaleDateString('en-US', { dateStyle: 'long' }) %></dd>
     </dl>
+    <p><a href="/account/settings">Edit name or password</a></p>
   </div>
 
   <div class="grid-2">
-    <article class="card"><h2>My race registrations</h2><p class="muted">Coming soon.</p></article>
-    <article class="card"><h2>My orders</h2><p class="muted">Coming soon.</p></article>
+    <article class="card">
+      <h2>My race registrations</h2>
+      <% if (!registrations.length) { %>
+        <p class="muted">No registrations yet. <a href="/races">Find a race</a></p>
+      <% } else { %>
+        <ul>
+          <% registrations.forEach((r) => { %>
+            <li>
+              <a href="/races/<%= r.race_id %>"><%= r.race_name %></a> (<%= r.label %>), <%= formatDate(r.race_date) %>
+              <span class="badge"><%= statusLabel(r.status) %></span>
+              <% if (['pending', 'confirmed', 'waitlisted'].includes(r.status)) { %>
+                <form action="/registrations/<%= r.id %>/cancel" method="POST" class="inline-form" data-confirm="Cancel this registration?">
+                  <%- include('../partials/csrf') %>
+                  <button type="submit" class="link-button">Cancel</button>
+                </form>
+              <% } %>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </article>
+
+    <article class="card">
+      <h2>My orders</h2>
+      <% if (!orders.length) { %>
+        <p class="muted">No orders yet. <a href="/products">Shop gear</a></p>
+      <% } else { %>
+        <ul>
+          <% orders.forEach((o) => { %>
+            <li>
+              <a href="/account/orders/<%= o.id %>">Order #<%= o.id %></a>, <%= formatDate(o.created_at) %>, <%= formatPrice(o.total_cents) %>
+              <span class="badge"><%= statusLabel(o.status) %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </article>
   </div>
 </section>

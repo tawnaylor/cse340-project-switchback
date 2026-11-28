@@ -5,10 +5,6 @@ export function comingSoon(section) {
   };
 }
 
-export function account(req, res) {
-  res.render('account/dashboard', { title: 'My account' });
-}
-
 export function directorDashboard(req, res) {
   res.render('director/dashboard', { title: 'Race director dashboard' });
 }

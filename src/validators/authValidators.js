@@ -3,7 +3,7 @@ import { body } from 'express-validator';
 // Letters (any language), spaces, apostrophes, periods, and hyphens only.
 const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}' .-]*$/u;
 
-const nameRule = (field, label) =>
+export const nameRule = (field, label) =>
   body(field)
     .trim()
     .notEmpty().withMessage(`${label} is required.`).bail()

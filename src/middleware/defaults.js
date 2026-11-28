@@ -1,4 +1,4 @@
-import { formatPrice, formatDate, monthShort, dayOfMonth, stars } from '../utils/format.js';
+import { formatPrice, formatDate, monthShort, dayOfMonth, stars, statusLabel, formatDateTime } from '../utils/format.js';
 
 // Safe default values so every view (including error pages) can render
 // even if a later middleware fails. Also makes the format helpers
@@ -17,5 +17,8 @@ export function defaults(req, res, next) {
   res.locals.monthShort = monthShort;
   res.locals.dayOfMonth = dayOfMonth;
   res.locals.stars = stars;
+  res.locals.statusLabel = statusLabel;
+  res.locals.formatDateTime = formatDateTime;
+  res.locals.cartCount = 0;
   next();
 }

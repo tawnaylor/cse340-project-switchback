@@ -1,0 +1,10 @@
+<ol class="timeline">
+  <% history.forEach((h) => { %>
+    <li>
+      <strong><%= statusLabel(h.status) %></strong>
+      <span class="muted"><%= formatDateTime(h.created_at) %></span>
+      <% if (showWho) { %><small>by <%= h.changed_by_name %></small><% } %>
+      <% if (h.note) { %><br><small><%= h.note %></small><% } %>
+    </li>
+  <% }) %>
+</ol>

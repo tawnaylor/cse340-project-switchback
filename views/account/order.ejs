@@ -1,0 +1,22 @@
+<section>
+  <p><a href="/account">&larr; Back to account</a></p>
+  <h1>Order #<%= order.id %> <span class="badge"><%= statusLabel(order.status) %></span></h1>
+  <p class="muted">Placed <%= formatDateTime(order.created_at) %></p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Option</th><th>Price</th><th>Qty</th></tr></thead>
+      <tbody>
+        <% items.forEach((i) => { %>
+          <tr><td><%= i.product_name %></td><td><%= i.variant_label %></td><td><%= formatPrice(i.unit_price_cents) %></td><td><%= i.quantity %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p class="cart-total">Total: <%= formatPrice(order.total_cents) %></p>
+
+  <div class="grid-2">
+    <article class="card"><h2>Ships to</h2><p><strong><%= order.shipping_name %></strong><br><%= order.shipping_address %></p></article>
+    <article class="card"><h2>Status</h2><%- include('../partials/timeline', { history, showWho: false }) %></article>
+  </div>
+</section>

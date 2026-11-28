@@ -1,10 +1,12 @@
 import * as User from '../models/userModel.js';
 import { AppError } from '../utils/AppError.js';
+import { cartCount } from '../utils/cart.js';
 
 // Loads the logged-in user fresh from the database on every request, so a role
 // change by an admin takes effect immediately and deleted users are logged out.
 export async function attachUser(req, res, next) {
   req.user = null;
+  res.locals.cartCount = cartCount(req);
   if (req.session.userId) {
     const user = await User.findById(req.session.userId);
     if (user) {

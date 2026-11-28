@@ -11,3 +11,16 @@ export const SESSION_COOKIE_NAME = 'switchback.sid';
 
 // Allowed values for ?sort= on the shop page.
 export const PRODUCT_SORTS = ['newest', 'price-asc', 'price-desc', 'name'];
+
+export const ORDER_STATUSES = ['placed', 'packed', 'shipped', 'delivered', 'cancelled'];
+
+// Which status an order may move to next.
+export const ORDER_TRANSITIONS = {
+  placed: ['packed', 'cancelled'],
+  packed: ['shipped', 'cancelled'],
+  shipped: ['delivered'],
+  delivered: [],
+  cancelled: [],
+};
+
+export const MAX_QTY = 10;

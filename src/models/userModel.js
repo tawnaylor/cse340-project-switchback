@@ -64,3 +64,16 @@ export async function updateRole(userId, role) {
   );
   return rowCount > 0;
 }
+
+export async function getPasswordHash(id) {
+  const { rows } = await pool.query('SELECT password_hash FROM users WHERE id = $1', [id]);
+  return rows[0]?.password_hash ?? null;
+}
+
+export async function updateName(id, firstName, lastName) {
+  await pool.query('UPDATE users SET first_name = $1, last_name = $2, updated_at = NOW() WHERE id = $3', [firstName, lastName, id]);
+}
+
+export async function updatePassword(id, passwordHash) {
+  await pool.query('UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2', [passwordHash, id]);
+}

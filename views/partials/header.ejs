@@ -8,6 +8,7 @@
       <% if (currentUser) { %>
         <% if (currentUser.role === 'admin') { %><a href="/admin">Admin</a><% } %>
         <% if (currentUser.role === 'director') { %><a href="/director">Director</a><% } %>
+        <a href="/cart">Cart<% if (cartCount > 0) { %> (<%= cartCount %>)<% } %></a>
         <a href="/account">Account</a>
         <form action="/logout" method="POST" class="inline-form">
           <%- include('csrf') %>
