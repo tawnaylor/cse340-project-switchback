@@ -6,10 +6,13 @@ import sharp from 'sharp';
 const ROOT = path.join(process.cwd(), 'public', 'images');
 const FOLDERS = { products: 1024, races: 1200, terrain: 700, site: 1200 };
 
-// Background color of the photo itself (top-left corner), so padding blends in.
-async function edgeColor(input) {
-  const { dominant } = await sharp(input).extract({ left: 0, top: 0, width: 16, height: 16 }).stats();
-  return dominant;
+// Pads a tall photo to a square by repeating its own edge pixels, so the padding blends in.
+async function padToSquare(input, size) {
+  const fitted = await sharp(input).resize(size, size, { fit: 'inside' }).toBuffer({ resolveWithObject: true });
+  const { width, height } = fitted.info;
+  const left = Math.floor((size - width) / 2);
+  const top = Math.floor((size - height) / 2);
+  return sharp(fitted.data).extend({ left, right: size - width - left, top, bottom: size - height - top, extendWith: 'copy' });
 }
 
 for (const [folder, size] of Object.entries(FOLDERS)) {
@@ -29,7 +32,7 @@ for (const [folder, size] of Object.entries(FOLDERS)) {
     if (folder === 'products') {
       // Product cards are square. Apparel kits are tall, so pad them instead of cropping.
       image = name.startsWith('switchback-')
-        ? image.resize(size, size, { fit: 'contain', background: await edgeColor(input) })
+        ? await padToSquare(input, size)
         : image.resize(size, size, { fit: 'cover' });
     } else {
       image = image.resize({ width: size, withoutEnlargement: true });
