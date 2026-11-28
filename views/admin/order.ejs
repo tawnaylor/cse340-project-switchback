@@ -1,0 +1,39 @@
+<section>
+  <p><a href="/admin/orders">&larr; All orders</a></p>
+  <h1>Order #<%= order.id %> <span class="badge"><%= statusLabel(order.status) %></span></h1>
+  <%- include('../partials/admin-nav') %>
+  <p class="muted">Customer: <%= customer ? customer.first_name + ' ' + customer.last_name + ' (' + customer.email + ')' : 'Deleted account' %> &middot; Placed <%= formatDateTime(order.created_at) %></p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Option</th><th>Price</th><th>Qty</th></tr></thead>
+      <tbody>
+        <% items.forEach((i) => { %>
+          <tr><td><%= i.product_name %></td><td><%= i.variant_label %></td><td><%= formatPrice(i.unit_price_cents) %></td><td><%= i.quantity %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p class="cart-total">Total: <%= formatPrice(order.total_cents) %></p>
+
+  <div class="grid-2">
+    <article class="card"><h2>Ships to</h2><p><strong><%= order.shipping_name %></strong><br><%= order.shipping_address %></p></article>
+    <article class="card"><h2>History</h2><%- include('../partials/timeline', { history, showWho: true }) %></article>
+  </div>
+
+  <% if (next.length) { %>
+    <form action="/admin/orders/<%= order.id %>/status" method="POST" class="form" <%- next.includes('cancelled') ? 'data-confirm="Change this order\'s status? Cancelling returns the items to stock."' : '' %>>
+      <%- include('../partials/csrf') %>
+      <div class="field-row">
+        <div class="field">
+          <label for="status">Move to</label>
+          <select id="status" name="status">
+            <% next.forEach((s) => { %><option value="<%= s %>"><%= statusLabel(s) %></option><% }) %>
+          </select>
+        </div>
+        <div class="field"><label for="note">Note (optional)</label><input id="note" name="note" maxlength="300"></div>
+      </div>
+      <button type="submit" class="btn">Update status</button>
+    </form>
+  <% } %>
+</section>

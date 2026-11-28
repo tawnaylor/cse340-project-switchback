@@ -1,0 +1,22 @@
+<section>
+  <h1>All races</h1>
+  <%- include('../partials/admin-nav') %>
+  <p><a class="btn" href="/director/races/new">Create a race</a></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Race</th><th>Date</th><th>Status</th><th>Director</th><th>Registered</th><th></th></tr></thead>
+      <tbody>
+        <% races.forEach((r) => { %>
+          <tr>
+            <td><%= r.name %></td>
+            <td><%= formatDate(r.race_date) %></td>
+            <td><span class="badge"><%= statusLabel(r.status) %></span></td>
+            <td><%= r.director_name || 'Unassigned' %></td>
+            <td><%= r.registrations %></td>
+            <td><a href="/director/races/<%= r.id %>/edit">Edit</a> | <a href="/director/races/<%= r.id %>/roster">Roster</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

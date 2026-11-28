@@ -9,7 +9,7 @@ export async function attachUser(req, res, next) {
   res.locals.cartCount = cartCount(req);
   if (req.session.userId) {
     const user = await User.findById(req.session.userId);
-    if (user) {
+    if (user && user.is_active) {
       req.user = user;
       res.locals.currentUser = user;
     } else {

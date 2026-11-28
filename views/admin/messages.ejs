@@ -1,0 +1,27 @@
+<section>
+  <h1>Contact inbox</h1>
+  <%- include('../partials/admin-nav') %>
+  <p>
+    <a href="/admin/messages">All</a> |
+    <a href="/admin/messages?status=received">New</a> |
+    <a href="/admin/messages?status=replied">Replied</a> |
+    <a href="/admin/messages?status=closed">Closed</a>
+  </p>
+  <% if (!messages.length) { %><p class="empty">No messages.</p><% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>From</th><th>Subject</th><th>Received</th><th>Status</th></tr></thead>
+        <tbody>
+          <% messages.forEach((m) => { %>
+            <tr>
+              <td><%= m.name %><br><small><%= m.email %></small></td>
+              <td><a href="/admin/messages/<%= m.id %>"><%= m.subject %></a></td>
+              <td><%= formatDateTime(m.created_at) %></td>
+              <td><span class="badge"><%= statusLabel(m.status) %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>

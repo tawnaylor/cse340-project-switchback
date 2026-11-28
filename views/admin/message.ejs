@@ -1,0 +1,26 @@
+<section class="narrow">
+  <p><a href="/admin/messages">&larr; Inbox</a></p>
+  <h1><%= message.subject %> <span class="badge"><%= statusLabel(message.status) %></span></h1>
+  <p class="muted">From <%= message.name %> (<%= message.email %>) on <%= formatDateTime(message.created_at) %></p>
+  <div class="card"><p><%= message.message %></p></div>
+
+  <% if (message.admin_reply) { %>
+    <h2>Your reply</h2>
+    <div class="card">
+      <p><%= message.admin_reply %></p>
+      <p class="muted">By <%= message.replied_by_name || 'an admin' %> on <%= formatDateTime(message.replied_at) %></p>
+    </div>
+  <% } %>
+
+  <% if (message.status !== 'closed') { %>
+    <form action="/admin/messages/<%= message.id %>/reply" method="POST" class="form" novalidate>
+      <%- include('../partials/csrf') %>
+      <div class="field"><label for="reply">Reply</label><textarea id="reply" name="reply" required maxlength="2000"></textarea></div>
+      <button type="submit" class="btn">Save reply</button>
+    </form>
+    <form action="/admin/messages/<%= message.id %>/close" method="POST" class="inline-form" data-confirm="Close this message?">
+      <%- include('../partials/csrf') %>
+      <button type="submit" class="btn btn-ghost">Close message</button>
+    </form>
+  <% } %>
+</section>

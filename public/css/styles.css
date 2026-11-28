@@ -384,3 +384,7 @@ input[type='radio'], input[type='checkbox'] { width: auto; }
   .feature-band { grid-template-columns: 1fr; }
   .feature-band-photo { max-height: 340px; }
 }
+
+.subnav { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); font-weight: 600; }
+.stat-link { text-decoration: none; color: inherit; }
+.stat-link:hover .stat { border-color: var(--moss); }

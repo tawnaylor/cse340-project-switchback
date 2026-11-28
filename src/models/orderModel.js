@@ -1,5 +1,6 @@
 import pool from '../config/db.js';
 import { AppError } from '../utils/AppError.js';
+import { ORDER_TRANSITIONS } from '../config/constants.js';
 
 export async function getVariantsForCart(ids) {
   if (!ids.length) return [];
@@ -104,4 +105,45 @@ export async function listForUser(userId) {
     [userId]
   );
   return rows;
+}
+
+export async function listAll(status) {
+  const { rows } = await pool.query(
+    `SELECT id, status, total_cents, shipping_name, created_at FROM orders
+     WHERE ($1::text IS NULL OR status = $1) ORDER BY created_at DESC LIMIT 200`,
+    [status || null]
+  );
+  return rows;
+}
+
+// Moves an order along the workflow and logs who did it. Cancelling puts the stock back.
+export async function updateStatus(id, status, changedBy, note = null) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query('SELECT status FROM orders WHERE id = $1 FOR UPDATE', [id]);
+    if (!rows[0]) throw new AppError('Order not found.', 404);
+    if (!ORDER_TRANSITIONS[rows[0].status].includes(status)) {
+      throw new AppError(`An order that is ${rows[0].status} cannot become ${status}.`, 409);
+    }
+
+    if (status === 'cancelled') {
+      await client.query(
+        `UPDATE product_variants v SET stock = v.stock + i.quantity
+         FROM order_items i WHERE i.order_id = $1 AND i.variant_id = v.id`,
+        [id]
+      );
+    }
+    await client.query('UPDATE orders SET status = $1, updated_at = NOW() WHERE id = $2', [status, id]);
+    await client.query(
+      'INSERT INTO order_status_history (order_id, status, changed_by, note) VALUES ($1, $2, $3, $4)',
+      [id, status, changedBy, note]
+    );
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 }

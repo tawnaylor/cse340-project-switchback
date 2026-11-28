@@ -5,7 +5,7 @@ import pool from '../config/db.js';
 
 export async function findByEmail(email) {
   const { rows } = await pool.query(
-    `SELECT u.id, u.first_name, u.last_name, u.email, u.password_hash, r.name AS role
+    `SELECT u.id, u.first_name, u.last_name, u.email, u.password_hash, u.is_active, r.name AS role
      FROM users u
      JOIN roles r ON r.id = u.role_id
      WHERE u.email = $1`,
@@ -16,7 +16,7 @@ export async function findByEmail(email) {
 
 export async function findById(id) {
   const { rows } = await pool.query(
-    `SELECT u.id, u.first_name, u.last_name, u.email, u.created_at, r.name AS role
+    `SELECT u.id, u.first_name, u.last_name, u.email, u.created_at, u.is_active, r.name AS role
      FROM users u
      JOIN roles r ON r.id = u.role_id
      WHERE u.id = $1`,
@@ -37,7 +37,7 @@ export async function create({ firstName, lastName, email, passwordHash, role = 
 
 export async function listAll() {
   const { rows } = await pool.query(
-    `SELECT u.id, u.first_name, u.last_name, u.email, u.created_at, r.name AS role
+    `SELECT u.id, u.first_name, u.last_name, u.email, u.created_at, u.is_active, r.name AS role
      FROM users u
      JOIN roles r ON r.id = u.role_id
      ORDER BY u.created_at DESC`
@@ -85,4 +85,18 @@ export async function listByRoles(roles) {
     [roles]
   );
   return rows;
+}
+
+export async function setActive(id, isActive) {
+  const { rowCount } = await pool.query(
+    'UPDATE users SET is_active = $1, updated_at = NOW() WHERE id = $2',
+    [isActive, id]
+  );
+  return rowCount > 0;
+}
+
+// Orders, reviews, and races keep their rows (those foreign keys are SET NULL).
+export async function remove(id) {
+  const { rowCount } = await pool.query('DELETE FROM users WHERE id = $1', [id]);
+  return rowCount > 0;
 }

@@ -1,0 +1,48 @@
+<section>
+  <h1>Users</h1>
+  <%- include('../partials/admin-nav') %>
+  <p class="muted"><%= counts.admin || 0 %> admins, <%= counts.director || 0 %> directors, <%= counts.runner || 0 %> runners</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Role</th><th>Account</th></tr></thead>
+      <tbody>
+        <% users.forEach((u) => { %>
+          <tr>
+            <td><%= u.first_name %> <%= u.last_name %></td>
+            <td><%= u.email %></td>
+            <td><%= formatDate(u.created_at) %></td>
+            <% if (u.id === currentUser.id) { %>
+              <td><span class="badge"><%= u.role %></span> <small class="muted">(you)</small></td>
+              <td>-</td>
+            <% } else { %>
+              <td>
+                <form action="/admin/users/<%= u.id %>/role" method="POST" class="role-form">
+                  <%- include('../partials/csrf') %>
+                  <label class="sr-only" for="role-<%= u.id %>">Role for <%= u.first_name %></label>
+                  <select id="role-<%= u.id %>" name="role">
+                    <% ['admin', 'director', 'runner'].forEach((r) => { %>
+                      <option value="<%= r %>" <%= u.role === r ? 'selected' : '' %>><%= r %></option>
+                    <% }) %>
+                  </select>
+                  <button type="submit" class="btn btn-small">Save</button>
+                </form>
+              </td>
+              <td>
+                <form action="/admin/users/<%= u.id %>/active" method="POST" class="inline-form" data-confirm="<%= u.is_active ? 'Deactivate' : 'Reactivate' %> this account?">
+                  <%- include('../partials/csrf') %>
+                  <button type="submit" class="link-button"><%= u.is_active ? 'Deactivate' : 'Reactivate' %></button>
+                </form>
+                |
+                <form action="/admin/users/<%= u.id %>/delete" method="POST" class="inline-form" data-confirm="Permanently delete this account? Their orders and reviews are kept.">
+                  <%- include('../partials/csrf') %>
+                  <button type="submit" class="link-button">Delete</button>
+                </form>
+              </td>
+            <% } %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

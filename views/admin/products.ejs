@@ -1,0 +1,31 @@
+<section>
+  <h1>Products</h1>
+  <%- include('../partials/admin-nav') %>
+  <p><a class="btn" href="/admin/products/new">Add product</a></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Visible</th><th>Featured</th><th></th></tr></thead>
+      <tbody>
+        <% products.forEach((p) => { %>
+          <tr>
+            <td><a href="/products/<%= p.id %>"><%= p.name %></a><br><small><%= p.brand_name || '' %></small></td>
+            <td><%= p.category_name %></td>
+            <td><%= formatPrice(p.price_cents) %></td>
+            <td><%= p.stock %></td>
+            <td>
+              <form action="/admin/products/<%= p.id %>/toggle/active" method="POST" class="inline-form" data-confirm="<%= p.is_active ? 'Hide this product from the shop?' : 'Show this product in the shop?' %>">
+                <%- include('../partials/csrf') %><button type="submit" class="link-button"><%= p.is_active ? 'Yes (hide)' : 'No (show)' %></button>
+              </form>
+            </td>
+            <td>
+              <form action="/admin/products/<%= p.id %>/toggle/featured" method="POST" class="inline-form">
+                <%- include('../partials/csrf') %><button type="submit" class="link-button"><%= p.is_featured ? 'Yes (remove)' : 'No (feature)' %></button>
+              </form>
+            </td>
+            <td><a href="/admin/products/<%= p.id %>/edit">Edit</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

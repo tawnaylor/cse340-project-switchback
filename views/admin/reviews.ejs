@@ -1,0 +1,16 @@
+<section>
+  <h1>Review moderation</h1>
+  <%- include('../partials/admin-nav') %>
+  <% if (!reviews.length) { %><p class="empty">No reviews yet.</p><% } %>
+  <% reviews.forEach((r) => { %>
+    <article class="review">
+      <p><span class="stars"><%= stars(r.rating) %></span> <strong><%= r.title %></strong> on <a href="/products/<%= r.product_id %>"><%= r.product_name %></a></p>
+      <p><%= r.body %></p>
+      <p class="muted"><%= r.author %> &middot; <%= formatDate(r.created_at) %></p>
+      <form action="/admin/reviews/<%= r.id %>/delete" method="POST" class="inline-form" data-confirm="Delete this review?">
+        <%- include('../partials/csrf') %>
+        <button type="submit" class="btn btn-small btn-ghost">Delete</button>
+      </form>
+    </article>
+  <% }) %>
+</section>

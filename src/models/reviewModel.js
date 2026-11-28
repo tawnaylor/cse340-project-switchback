@@ -39,3 +39,15 @@ export async function update(id, { rating, title, body }) {
 export async function remove(id) {
   await pool.query('DELETE FROM product_reviews WHERE id = $1', [id]);
 }
+
+export async function listAll() {
+  const { rows } = await pool.query(
+    `SELECT r.id, r.rating, r.title, r.body, r.created_at, p.id AS product_id, p.name AS product_name,
+            ${AUTHOR} AS author
+     FROM product_reviews r
+     JOIN products p ON p.id = r.product_id
+     LEFT JOIN users u ON u.id = r.user_id
+     ORDER BY r.created_at DESC LIMIT 200`
+  );
+  return rows;
+}

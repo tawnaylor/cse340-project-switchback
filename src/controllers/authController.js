@@ -82,6 +82,14 @@ export async function login(req, res) {
     });
   }
 
+  if (!user.is_active) {
+    return res.status(403).render('auth/login', {
+      title: 'Log in',
+      errors: ['This account has been deactivated.'],
+      values: { email },
+    });
+  }
+
   const returnTo = safeReturnTo(req.session.returnTo);
   await startSession(req, user.id);
   req.flash('success', `Welcome back, ${user.first_name}.`);

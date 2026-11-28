@@ -1,4 +1,5 @@
 import pool from '../config/db.js';
+import { AppError } from '../utils/AppError.js';
 
 // Every query is parameterized. Filter values go in as $1, $2, ... and the only
 // text built into SQL is picked from fixed lists below (never from user input).
@@ -150,4 +151,98 @@ export async function forTerrainIds(ids, limit = 4) {
     [ids, limit]
   );
   return rows;
+}
+
+export async function adminList() {
+  const { rows } = await pool.query(
+    `SELECT p.id, p.name, p.price_cents, p.is_active, p.is_featured,
+            c.name AS category_name, b.name AS brand_name,
+            COALESCE((SELECT SUM(v.stock) FROM product_variants v WHERE v.product_id = p.id), 0)::int AS stock
+     FROM products p JOIN categories c ON c.id = p.category_id LEFT JOIN brands b ON b.id = p.brand_id
+     ORDER BY p.id DESC`
+  );
+  return rows;
+}
+
+export async function getTagIds(productId) {
+  const { rows } = await pool.query('SELECT terrain_tag_id FROM product_terrain_tags WHERE product_id = $1', [productId]);
+  return rows.map((r) => r.terrain_tag_id);
+}
+
+async function saveTags(client, productId, tagIds) {
+  await client.query('DELETE FROM product_terrain_tags WHERE product_id = $1', [productId]);
+  await client.query(
+    `INSERT INTO product_terrain_tags (product_id, terrain_tag_id)
+     SELECT $1, id FROM terrain_tags WHERE id = ANY($2::int[])`,
+    [productId, tagIds]
+  );
+}
+
+async function inTransaction(work) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+export function create(d, tagIds) {
+  return inTransaction(async (client) => {
+    const { rows } = await client.query(
+      `INSERT INTO products (brand_id, category_id, name, description, price_cents, image_url, drop_mm, lug_depth_mm, weight_oz)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      [d.brandId, d.categoryId, d.name, d.description, d.priceCents, d.imageUrl, d.dropMm, d.lugDepthMm, d.weightOz]
+    );
+    await saveTags(client, rows[0].id, tagIds);
+    return rows[0].id;
+  });
+}
+
+export function update(id, d, tagIds) {
+  return inTransaction(async (client) => {
+    await client.query(
+      `UPDATE products SET brand_id = $1, category_id = $2, name = $3, description = $4, price_cents = $5,
+              image_url = $6, drop_mm = $7, lug_depth_mm = $8, weight_oz = $9, updated_at = NOW()
+       WHERE id = $10`,
+      [d.brandId, d.categoryId, d.name, d.description, d.priceCents, d.imageUrl, d.dropMm, d.lugDepthMm, d.weightOz, id]
+    );
+    await saveTags(client, id, tagIds);
+  });
+}
+
+// Deactivating hides a product but keeps it, so old orders stay intact.
+const TOGGLE_COLUMNS = { active: 'is_active', featured: 'is_featured' };
+export async function toggle(id, which) {
+  const column = TOGGLE_COLUMNS[which];
+  if (!column) throw new AppError('Invalid toggle.', 400);
+  const { rows } = await pool.query(`UPDATE products SET ${column} = NOT ${column}, updated_at = NOW() WHERE id = $1 RETURNING ${column} AS value`, [id]);
+  return rows[0]?.value ?? null;
+}
+
+export async function findVariant(id) {
+  const { rows } = await pool.query('SELECT * FROM product_variants WHERE id = $1', [id]);
+  return rows[0] ?? null;
+}
+
+export async function addVariant(productId, size, stock) {
+  const sku = `P${productId}-${size}`.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+  await pool.query(
+    'INSERT INTO product_variants (product_id, size, sku, stock) VALUES ($1, $2, $3, $4)',
+    [productId, size, sku, stock]
+  );
+}
+
+export async function setStock(id, stock) {
+  await pool.query('UPDATE product_variants SET stock = $1 WHERE id = $2', [stock, id]);
+}
+
+export async function deleteVariant(id) {
+  await pool.query('DELETE FROM product_variants WHERE id = $1', [id]);
 }
