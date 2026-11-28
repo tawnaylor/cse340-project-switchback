@@ -1,0 +1,62 @@
+<section>
+  <p><a href="/races">&larr; All races</a></p>
+  <h1><%= race.name %> <span class="badge"><%= statusLabel(race.status) %></span></h1>
+  <p class="muted"><%= race.location_name %>, <%= race.city %>, <%= race.state %> &middot; <%= formatDate(race.race_date) %><% if (race.start_time_input) { %> at <%= race.start_time_input %><% } %></p>
+
+  <ul class="chips">
+    <li class="chip chip-<%= race.difficulty %>"><%= race.difficulty %></li>
+    <% tags.forEach((t) => { %><li class="chip"><%= t.name %></li><% }) %>
+  </ul>
+  <% if (race.elevation_gain_ft) { %><p><strong><%= race.elevation_gain_ft.toLocaleString('en-US') %> ft</strong> of elevation gain</p><% } %>
+  <% if (race.director_name) { %><p class="muted">Race director: <%= race.director_name %></p><% } %>
+  <p><%= race.description %></p>
+
+  <h2>Distances</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Distance</th><th>Price</th><th>Spots</th></tr></thead>
+      <tbody>
+        <% distances.forEach((d) => { const left = d.capacity - d.taken; %>
+          <tr>
+            <td><%= d.label %> (<%= d.distance_km %> km)</td>
+            <td><%= formatPrice(d.price_cents) %></td>
+            <td><%= left > 0 ? left + ' left' : 'Full (waitlist open)' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Register</h2>
+  <% if (activeRegistration) { %>
+    <p>You are signed up for <strong><%= activeRegistration.label %></strong>: <span class="badge"><%= statusLabel(activeRegistration.status) %></span>. <a href="/account">Manage in your account</a></p>
+  <% } else if (!registrationOpen) { %>
+    <p class="muted">Registration is closed for this race.</p>
+  <% } else if (!currentUser) { %>
+    <p><a class="btn" href="/login">Log in to register</a></p>
+  <% } else { %>
+    <form action="/races/<%= race.id %>/register" method="POST" class="form" novalidate>
+      <%- include('../partials/csrf') %>
+      <fieldset class="field">
+        <legend>Distance</legend>
+        <% distances.forEach((d) => { const full = d.capacity - d.taken <= 0; %>
+          <label><input type="radio" name="distanceId" value="<%= d.id %>" required>
+            <%= d.label %> - <%= formatPrice(d.price_cents) %><%= full ? ' (full, join waitlist)' : '' %></label>
+        <% }) %>
+      </fieldset>
+      <div class="field-row">
+        <div class="field"><label for="emergencyName">Emergency contact name</label><input id="emergencyName" name="emergencyName" required maxlength="100"></div>
+        <div class="field"><label for="emergencyPhone">Emergency contact phone</label><input id="emergencyPhone" name="emergencyPhone" required maxlength="30"></div>
+      </div>
+      <div class="field"><label><input type="checkbox" name="waiver" required> I accept the liability waiver and understand trail running has risks.</label></div>
+      <button type="submit" class="btn">Register</button>
+    </form>
+  <% } %>
+
+  <% if (gear.length) { %>
+    <h2>Gear for this terrain</h2>
+    <div class="grid-4">
+      <% gear.forEach((product) => { %><%- include('../partials/product-card', { product }) %><% }) %>
+    </div>
+  <% } %>
+</section>

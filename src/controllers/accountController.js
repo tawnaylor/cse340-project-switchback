@@ -1,11 +1,15 @@
 import bcrypt from 'bcryptjs';
 import * as Order from '../models/orderModel.js';
 import * as User from '../models/userModel.js';
+import * as Registration from '../models/registrationModel.js';
 import { AppError } from '../utils/AppError.js';
 
 export async function dashboard(req, res) {
-  const orders = await Order.listForUser(req.user.id);
-  res.render('account/dashboard', { title: 'My account', orders: orders.slice(0, 5), registrations: [] });
+  const [orders, registrations] = await Promise.all([
+    Order.listForUser(req.user.id),
+    Registration.listForUser(req.user.id),
+  ]);
+  res.render('account/dashboard', { title: 'My account', orders: orders.slice(0, 5), registrations });
 }
 
 // Someone else's order looks exactly like a missing one (404).

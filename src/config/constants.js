@@ -24,3 +24,5 @@ export const ORDER_TRANSITIONS = {
 };
 
 export const MAX_QTY = 10;
+
+export const RACE_DIFFICULTIES = ['easy', 'moderate', 'hard', 'extreme'];

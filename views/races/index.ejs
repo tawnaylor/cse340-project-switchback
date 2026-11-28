@@ -1,0 +1,45 @@
+<section>
+  <h1>Trail races</h1>
+
+  <form action="/races" method="GET" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" name="q" type="search" maxlength="60" placeholder="Race, city, or park" value="<%= filters.q %>">
+    </div>
+    <div class="field">
+      <label for="terrain">Terrain</label>
+      <select id="terrain" name="terrain">
+        <option value="">Any terrain</option>
+        <% terrains.forEach((t) => { %>
+          <option value="<%= t.slug %>" <%= filters.terrain === t.slug ? 'selected' : '' %>><%= t.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="difficulty">Difficulty</label>
+      <select id="difficulty" name="difficulty">
+        <option value="">Any difficulty</option>
+        <% difficulties.forEach((d) => { %>
+          <option value="<%= d %>" <%= filters.difficulty === d ? 'selected' : '' %>><%= statusLabel(d) %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn">Apply</button>
+      <a class="btn btn-ghost" href="/races">Clear</a>
+    </div>
+  </form>
+
+  <p class="muted results-count"><%= total %> upcoming <%= total === 1 ? 'race' : 'races' %></p>
+
+  <% if (races.length) { %>
+    <div class="grid-3">
+      <% races.forEach((race) => { %>
+        <%- include('../partials/race-card', { race }) %>
+      <% }) %>
+    </div>
+    <%- include('../partials/pagination') %>
+  <% } else { %>
+    <p class="empty">No races match those filters. <a href="/races">Clear filters</a></p>
+  <% } %>
+</section>

@@ -137,3 +137,17 @@ export async function getVariants(productId) {
   );
   return rows;
 }
+
+export async function forTerrainIds(ids, limit = 4) {
+  if (!ids.length) return [];
+  const { rows } = await pool.query(
+    `SELECT ${CARD_COLUMNS} ${BASE_FROM}
+     WHERE p.is_active = TRUE
+       AND EXISTS (SELECT 1 FROM product_terrain_tags pt
+                    WHERE pt.product_id = p.id AND pt.terrain_tag_id = ANY($1::int[]))
+     ORDER BY p.is_featured DESC, p.id ASC
+     LIMIT $2`,
+    [ids, limit]
+  );
+  return rows;
+}

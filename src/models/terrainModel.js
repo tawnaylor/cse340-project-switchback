@@ -19,3 +19,8 @@ export async function listWithCounts() {
   );
   return rows;
 }
+
+export async function listAll() {
+  const { rows } = await pool.query('SELECT id, name, slug FROM terrain_tags ORDER BY id');
+  return rows;
+}

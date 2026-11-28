@@ -8,6 +8,8 @@ import reviewRoutes from './reviewRoutes.js';
 import contactRoutes from './contactRoutes.js';
 import cartRoutes from './cartRoutes.js';
 import accountRoutes from './accountRoutes.js';
+import raceRoutes from './raceRoutes.js';
+import registrationRoutes from './registrationRoutes.js';
 
 // One place that lists every route group. app.js only needs to mount this.
 // As you build more features, add their routers here.
@@ -21,6 +23,8 @@ router.use('/reviews', reviewRoutes);
 router.use('/', contactRoutes);
 router.use('/', cartRoutes);
 router.use('/account', accountRoutes);
+router.use('/races', raceRoutes);
+router.use('/registrations', registrationRoutes);
 router.use('/', pageRoutes);
 
 export default router;
