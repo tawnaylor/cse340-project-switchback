@@ -112,3 +112,28 @@ export async function listBrands() {
   );
   return rows;
 }
+
+export async function findById(id) {
+  const { rows } = await pool.query(
+    `SELECT p.*, b.name AS brand_name, c.name AS category_name,
+       (SELECT COALESCE(ARRAY_AGG(t.name ORDER BY t.name), '{}')
+          FROM product_terrain_tags pt JOIN terrain_tags t ON t.id = pt.terrain_tag_id
+         WHERE pt.product_id = p.id) AS terrain,
+       (SELECT ROUND(AVG(r.rating), 1)::float FROM product_reviews r WHERE r.product_id = p.id) AS avg_rating,
+       (SELECT COUNT(*)::int FROM product_reviews r WHERE r.product_id = p.id) AS review_count
+     FROM products p
+     JOIN categories c ON c.id = p.category_id
+     LEFT JOIN brands b ON b.id = p.brand_id
+     WHERE p.id = $1`,
+    [id]
+  );
+  return rows[0] ?? null;
+}
+
+export async function getVariants(productId) {
+  const { rows } = await pool.query(
+    'SELECT id, size, color, stock FROM product_variants WHERE product_id = $1 ORDER BY id',
+    [productId]
+  );
+  return rows;
+}

@@ -1,0 +1,85 @@
+<section>
+  <p><a href="/products">&larr; Back to shop</a></p>
+
+  <div class="detail-grid">
+    <div class="detail-image">
+      <% if (product.image_url) { %>
+        <img src="<%= product.image_url %>" alt="<%= product.name %>" width="600" height="600">
+      <% } else { %>
+        <div class="image-placeholder"></div>
+      <% } %>
+    </div>
+
+    <div>
+      <p class="card-kicker"><%= product.brand_name || product.category_name %></p>
+      <h1><%= product.name %></h1>
+      <% if (!product.is_active) { %><p class="alert alert-error">This product is deactivated and hidden from the shop.</p><% } %>
+      <% if (product.review_count > 0) { %>
+        <p><span class="stars"><%= stars(product.avg_rating) %></span> <span class="muted"><%= product.avg_rating %> (<%= product.review_count %>)</span></p>
+      <% } %>
+      <p class="price"><%= formatPrice(product.price_cents) %></p>
+      <p><%= product.description %></p>
+
+      <% if (product.terrain.length) { %>
+        <ul class="chips"><% product.terrain.forEach((tag) => { %><li class="chip"><%= tag %></li><% }) %></ul>
+      <% } %>
+
+      <% if (product.drop_mm != null || product.lug_depth_mm != null || product.weight_oz != null) { %>
+        <dl class="details">
+          <% if (product.drop_mm != null) { %><dt>Drop</dt><dd><%= product.drop_mm %> mm</dd><% } %>
+          <% if (product.lug_depth_mm != null) { %><dt>Lug depth</dt><dd><%= product.lug_depth_mm %> mm</dd><% } %>
+          <% if (product.weight_oz != null) { %><dt>Weight</dt><dd><%= product.weight_oz %> oz</dd><% } %>
+        </dl>
+      <% } %>
+
+      <% if (currentUser) { %>
+        <form action="/cart/add" method="POST" class="form">
+          <%- include('../partials/csrf') %>
+          <div class="field">
+            <label for="variantId">Size</label>
+            <select id="variantId" name="variantId" required>
+              <% variants.forEach((v) => { %>
+                <option value="<%= v.id %>" <%= v.stock < 1 ? 'disabled' : '' %>><%= v.size %><%= v.stock < 1 ? ' (sold out)' : '' %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quantity">Quantity</label>
+            <input id="quantity" name="quantity" type="number" min="1" max="10" value="1">
+          </div>
+          <button type="submit" class="btn" <%= inStock ? '' : 'disabled' %>><%= inStock ? 'Add to cart' : 'Sold out' %></button>
+        </form>
+      <% } else { %>
+        <p><a class="btn" href="/login">Log in to buy</a></p>
+      <% } %>
+    </div>
+  </div>
+
+  <section id="reviews">
+    <h2>Reviews</h2>
+    <% if (!reviews.length) { %><p class="muted">No reviews yet.</p><% } %>
+    <% reviews.forEach((r) => { %>
+      <article class="review">
+        <p><span class="stars"><%= stars(r.rating) %></span> <strong><%= r.title %></strong></p>
+        <p><%= r.body %></p>
+        <p class="muted"><%= r.author %> &middot; <%= formatDate(r.created_at) %></p>
+        <% if (currentUser && r.user_id === currentUser.id) { %>
+          <div class="review-actions">
+            <a class="btn btn-small btn-ghost" href="/reviews/<%= r.id %>/edit">Edit</a>
+            <form action="/reviews/<%= r.id %>/delete" method="POST" class="inline-form" data-confirm="Delete your review?">
+              <%- include('../partials/csrf') %>
+              <button type="submit" class="btn btn-small btn-ghost">Delete</button>
+            </form>
+          </div>
+        <% } %>
+      </article>
+    <% }) %>
+
+    <% if (!currentUser) { %>
+      <p><a href="/login">Log in</a> to write a review.</p>
+    <% } else if (!myReview) { %>
+      <h3>Write a review</h3>
+      <%- include('../partials/review-form', { action: '/products/' + product.id + '/reviews', review: null, submitLabel: 'Post review' }) %>
+    <% } %>
+  </section>
+</section>

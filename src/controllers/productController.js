@@ -1,6 +1,8 @@
 import { matchedData } from 'express-validator';
 import * as Product from '../models/productModel.js';
 import * as Terrain from '../models/terrainModel.js';
+import * as Review from '../models/reviewModel.js';
+import { AppError } from '../utils/AppError.js';
 import { PRODUCT_SORTS } from '../config/constants.js';
 import { buildPageUrl } from '../utils/pagination.js';
 
@@ -44,5 +46,29 @@ export async function index(req, res) {
     brands,
     terrains,
     pageUrl: buildPageUrl('/products', linkFilters),
+  });
+}
+
+// GET /products/:id
+export async function show(req, res) {
+  const product = await Product.findById(req.params.id);
+  const isAdmin = req.user?.role === 'admin';
+  if (!product || (!product.is_active && !isAdmin)) {
+    throw new AppError('We could not find that product.', 404);
+  }
+
+  const [variants, reviews] = await Promise.all([
+    Product.getVariants(product.id),
+    Review.listForProduct(product.id),
+  ]);
+  const myReview = req.user ? reviews.find((r) => r.user_id === req.user.id) ?? null : null;
+
+  res.render('products/show', {
+    title: product.name,
+    product,
+    variants,
+    reviews,
+    myReview,
+    inStock: variants.some((v) => v.stock > 0),
   });
 }

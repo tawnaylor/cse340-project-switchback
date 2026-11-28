@@ -1,0 +1,5 @@
+<section class="narrow">
+  <h1>Edit your review</h1>
+  <%- include('../partials/review-form', { action: '/reviews/' + review.id, review, submitLabel: 'Save changes' }) %>
+  <p><a href="/products/<%= review.product_id %>#reviews">Cancel</a></p>
+</section>

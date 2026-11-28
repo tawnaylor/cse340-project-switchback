@@ -23,3 +23,13 @@ export function validateOrFail(req, res, next) {
   if (result.isEmpty()) return next();
   throw new AppError(result.array()[0].msg, 400);
 }
+
+// For forms that live on a page with other data: flash the errors and go back.
+export function validateOrRedirect(target) {
+  return (req, res, next) => {
+    const result = validationResult(req);
+    if (result.isEmpty()) return next();
+    req.flash('error', result.array().map((e) => e.msg).join(' '));
+    res.redirect(typeof target === 'function' ? target(req) : target);
+  };
+}
