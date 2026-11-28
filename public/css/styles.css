@@ -336,3 +336,51 @@ input[type='radio'], input[type='checkbox'] { width: auto; }
 .timeline { list-style: none; margin: 0; padding-left: 1.25rem; border-left: 3px solid var(--moss); }
 .timeline li { margin-bottom: 1rem; }
 .cart-total { text-align: right; font-size: 1.3rem; font-weight: 800; margin: 1rem 0; }
+
+/* ============ Photos ============ */
+.home-hero-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 60%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 55%);
+  mask-image: linear-gradient(to right, transparent 0, #000 55%);
+}
+
+/* Faces sit near the top of these portrait photos. */
+.race-banner img { object-position: center 25%; }
+.race-hero { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 25%; border-radius: var(--radius); margin-block: 1rem; }
+
+.terrain-tile { position: relative; overflow: hidden; min-height: 170px; justify-content: flex-end; }
+.terrain-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.terrain-tile--photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(20, 40, 28, 0.92), rgba(20, 40, 28, 0.25));
+  z-index: 1;
+}
+.terrain-tile > :not(.terrain-photo) { position: relative; z-index: 2; }
+
+.feature-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 3.5rem;
+}
+.feature-band-photo { width: 100%; height: 100%; max-height: 520px; object-fit: cover; display: block; }
+.feature-band-text { padding: clamp(1.5rem, 4vw, 3rem); }
+
+@media (max-width: 700px) {
+  .home-hero-photo { width: 100%; opacity: 0.4; -webkit-mask-image: none; mask-image: none; }
+  .feature-band { grid-template-columns: 1fr; }
+  .feature-band-photo { max-height: 340px; }
+}

@@ -101,6 +101,18 @@ const products = [
     terrain: ['desert', 'muddy'],
     description: 'Low-profile gaiters that keep sand, grit, and mud out of your shoes.',
   },
+  {
+    slug: 'switchback-mens-trail-kit', name: "Switchback Trail Kit (Men's)", brand: 'Switchback', category: 'apparel',
+    price: 8900, color: 'Forest', sizes: ['S', 'M', 'L', 'XL'], featured: false,
+    terrain: ['mixed', 'alpine', 'groomed'],
+    description: 'A trail tee, lightweight running shorts, and a low-profile cap, all with the Switchback ridge mark.',
+  },
+  {
+    slug: 'switchback-womens-trail-kit', name: "Switchback Trail Kit (Women's)", brand: 'Switchback', category: 'apparel',
+    price: 8900, color: 'Sand / Forest', sizes: ['XS', 'S', 'M', 'L'], featured: false,
+    terrain: ['mixed', 'desert', 'groomed'],
+    description: 'A fitted trail tee, high-waist running shorts with clay side panels, and a matching headband.',
+  },
 ];
 
 const races = [

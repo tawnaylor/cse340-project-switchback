@@ -16,6 +16,7 @@ const brands = [
   ['Cairn Outdoor', 'Packs, vests, and hydration for long days out.'],
   ['Juniper Labs', 'Lightweight, cushioned shoes for fast, groomed trails.'],
   ['Talus Gear', 'Socks, lights, poles, and small essentials.'],
+  ['Switchback', 'Our own trail apparel line.'],
 ];
 
 const categories = [

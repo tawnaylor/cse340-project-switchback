@@ -2,6 +2,9 @@
   <p><a href="/races">&larr; All races</a></p>
   <h1><%= race.name %> <span class="badge"><%= statusLabel(race.status) %></span></h1>
   <p class="muted"><%= race.location_name %>, <%= race.city %>, <%= race.state %> &middot; <%= formatDate(race.race_date) %><% if (race.start_time_input) { %> at <%= race.start_time_input %><% } %></p>
+  <% if (race.image_url) { %>
+    <img class="race-hero" src="<%= race.image_url %>" alt="<%= race.name %>">
+  <% } %>
 
   <ul class="chips">
     <li class="chip chip-<%= race.difficulty %>"><%= race.difficulty %></li>
