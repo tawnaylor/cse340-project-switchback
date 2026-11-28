@@ -55,6 +55,7 @@
   <p class="muted results-count"><%= total %> <%= total === 1 ? 'product' : 'products' %></p>
 
   <% if (products.length) { %>
+    <h2 class="sr-only">Products</h2>
     <div class="grid-4">
       <% products.forEach((product) => { %>
         <%- include('../partials/product-card', { product }) %>

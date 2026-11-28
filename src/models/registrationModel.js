@@ -19,7 +19,8 @@ function addHistory(client, registrationId, status, changedBy, note) {
 }
 
 // Registers the runner, or waitlists them if the distance is full.
-// The distance row is locked so two people cannot take the last spot together.
+// The distance and race rows are locked so two people cannot take the last spot together,
+// and one runner cannot register for two distances of the same race at once.
 export async function register({ userId, raceId, distanceId, emergencyName, emergencyPhone }) {
   const client = await pool.connect();
   try {
@@ -28,7 +29,7 @@ export async function register({ userId, raceId, distanceId, emergencyName, emer
     const { rows } = await client.query(
       `SELECT d.id, d.capacity, r.status, r.race_date, r.registration_deadline
        FROM race_distances d JOIN races r ON r.id = d.race_id
-       WHERE d.id = $1 AND d.race_id = $2 FOR UPDATE OF d`,
+       WHERE d.id = $1 AND d.race_id = $2 FOR UPDATE OF d, r`,
       [distanceId, raceId]
     );
     const d = rows[0];
@@ -90,14 +91,27 @@ export async function setStatus(id, status, changedBy, note = null) {
   try {
     await client.query('BEGIN');
     const { rows } = await client.query(
-      `SELECT rr.id, rr.status, rr.race_distance_id, rr.bib_number, d.capacity
-       FROM race_registrations rr JOIN race_distances d ON d.id = rr.race_distance_id
-       WHERE rr.id = $1 FOR UPDATE OF rr, d`,
+      `SELECT rr.id, rr.status, rr.user_id, rr.race_distance_id, rr.bib_number, d.capacity, d.race_id, r.status AS race_status
+       FROM race_registrations rr
+       JOIN race_distances d ON d.id = rr.race_distance_id
+       JOIN races r ON r.id = d.race_id
+       WHERE rr.id = $1 FOR UPDATE OF rr, d, r`,
       [id]
     );
     const reg = rows[0];
     if (!reg) throw new AppError('Registration not found.', 404);
     if (reg.status === status) throw new AppError('That registration already has this status.', 400);
+
+    // Reviving a cancelled registration must follow the same rules as registering.
+    if (reg.status === 'cancelled') {
+      if (reg.race_status !== 'published') throw new AppError('This race is not open, so the registration cannot be restored.', 409);
+      const { rows: other } = await client.query(
+        `SELECT 1 FROM race_registrations rr JOIN race_distances d ON d.id = rr.race_distance_id
+         WHERE rr.user_id = $1 AND d.race_id = $2 AND rr.id <> $3 AND rr.status <> 'cancelled'`,
+        [reg.user_id, reg.race_id, reg.id]
+      );
+      if (other.length) throw new AppError('This runner already has another registration for this race.', 409);
+    }
 
     const needsSpot = SPOT_STATUSES.includes(status) && !SPOT_STATUSES.includes(reg.status);
     if (needsSpot && (await countTaken(client, reg.race_distance_id)) >= reg.capacity) {

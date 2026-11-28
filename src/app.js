@@ -9,6 +9,7 @@ import { defaults } from './middleware/defaults.js';
 import { flash } from './middleware/flash.js';
 import { csrf } from './middleware/csrf.js';
 import { attachUser } from './middleware/auth.js';
+import { singleValueFields } from './middleware/singleValues.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 import routes from './routes/index.js';
@@ -35,6 +36,8 @@ app.use(
       directives: {
         // This directive breaks plain http://localhost in some browsers.
         'upgrade-insecure-requests': isProduction ? [] : null,
+        // Admins may use an https:// link for a product image.
+        'img-src': ["'self'", 'data:', 'https:'],
       },
     },
   })
@@ -42,10 +45,12 @@ app.use(
 
 // Static files and body parsing
 app.use(express.static(path.join(__dirname, '..', 'public')));
-app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+// The validators cap each field; this only needs room for URL-encoded non-ASCII text.
+app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
 // Per-request setup. Order matters: session, then flash/csrf, then the user.
 app.use(defaults);
+app.use(singleValueFields);
 app.use(sessionMiddleware());
 app.use(flash);
 app.use(csrf);

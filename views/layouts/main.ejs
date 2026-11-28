@@ -7,8 +7,9 @@
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <%- include('../partials/header') %>
-  <main class="container">
+  <main class="container" id="main" tabindex="-1">
     <%- include('../partials/flash') %>
     <%- body %>
   </main>

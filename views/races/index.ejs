@@ -33,6 +33,7 @@
   <p class="muted results-count"><%= total %> upcoming <%= total === 1 ? 'race' : 'races' %></p>
 
   <% if (races.length) { %>
+    <h2 class="sr-only">Races</h2>
     <div class="grid-3">
       <% races.forEach((race) => { %>
         <%- include('../partials/race-card', { race }) %>
