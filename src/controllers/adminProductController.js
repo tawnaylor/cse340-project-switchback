@@ -50,6 +50,13 @@ export async function toggle(req, res) {
   res.redirect('/admin/products');
 }
 
+export async function remove(req, res) {
+  const deleted = await Product.remove(req.params.id);
+  if (!deleted) throw new AppError('We could not find that product.', 404);
+  req.flash('success', 'Product deleted.');
+  res.redirect('/admin/products');
+}
+
 async function ownVariant(req) {
   const variant = await Product.findVariant(req.params.variantId);
   if (!variant || variant.product_id !== req.params.id) throw new AppError('We could not find that size.', 404);

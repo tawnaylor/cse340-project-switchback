@@ -22,7 +22,12 @@
                 <%- include('../partials/csrf') %><button type="submit" class="link-button"><%= p.is_featured ? 'Yes (remove)' : 'No (feature)' %></button>
               </form>
             </td>
-            <td><a href="/admin/products/<%= p.id %>/edit">Edit</a></td>
+            <td>
+              <a href="/admin/products/<%= p.id %>/edit">Edit</a> |
+              <form action="/admin/products/<%= p.id %>/delete" method="POST" class="inline-form" data-confirm="Permanently delete <%= p.name %>? Old orders keep their item names and prices. This cannot be undone.">
+                <%- include('../partials/csrf') %><button type="submit" class="link-button">Delete</button>
+              </form>
+            </td>
           </tr>
         <% }) %>
       </tbody>

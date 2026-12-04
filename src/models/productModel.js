@@ -226,6 +226,12 @@ export async function toggle(id, which) {
   return rows[0]?.value ?? null;
 }
 
+// Order items keep their own name and price, so old orders still make sense after a delete.
+export async function remove(id) {
+  const { rowCount } = await pool.query('DELETE FROM products WHERE id = $1', [id]);
+  return rowCount > 0;
+}
+
 export async function findVariant(id) {
   const { rows } = await pool.query('SELECT * FROM product_variants WHERE id = $1', [id]);
   return rows[0] ?? null;

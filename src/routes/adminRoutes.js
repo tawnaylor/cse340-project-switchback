@@ -39,6 +39,7 @@ router.get('/products/new', loadProductForm, products.showNew);
 router.post('/products', loadProductForm, productRules, validate('admin/product-form', 'New product'), products.create);
 router.get('/products/:id/edit', idParam, loadProductForm, products.showEdit);
 router.post('/products/:id', idParam, loadProductForm, productRules, validate('admin/product-form', 'Edit product'), products.update);
+router.post('/products/:id/delete', idParam, products.remove);
 router.post('/products/:id/toggle/:which', idParam, toggleParam, validateOrFail, products.toggle);
 router.post('/products/:id/variants', idParam, variantRules, validateOrRedirect(backToProduct), products.addVariant);
 router.post('/products/:id/variants/:variantId', idParam, variantParam, stockRules, validateOrRedirect(backToProduct), products.updateStock);
