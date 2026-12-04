@@ -20,6 +20,7 @@ router.post('/races', loadRaceForm, raceRules, validate('director/race-form', 'N
 
 router.get('/races/:id/edit', idParam, loadRaceForm, director.showEdit);
 router.post('/races/:id', idParam, loadRaceForm, raceRules, validate('director/race-form', 'Edit race'), director.update);
+router.post('/races/:id/delete', idParam, director.remove);
 router.post('/races/:id/status', idParam, statusRules, validateOrFail, director.changeStatus);
 
 router.post('/races/:id/distances', idParam, distanceRules, validateOrRedirect(backToEdit), director.addDistance);

@@ -68,6 +68,10 @@
         </form>
       <% } %>
       <a class="btn btn-small btn-ghost" href="/director/races/<%= race.id %>/roster">View roster</a>
+            <form action="/director/races/<%= race.id %>/delete" method="POST" class="inline-form" data-confirm="Permanently delete this race and its distances? This cannot be undone.">
+              <%- include('../partials/csrf') %>
+              <button type="submit" class="btn btn-small btn-ghost">Delete race</button>
+            </form>
     </div>
 
     <h2>Distances</h2>

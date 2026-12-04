@@ -108,6 +108,13 @@ export function deleteDistance(req, res) {
   );
 }
 
+export async function remove(req, res) {
+  const race = await getOwnedRace(req);
+  await Race.remove(race.id);
+  req.flash('success', 'Race deleted.');
+  res.redirect(isAdmin(req) ? '/admin/races' : '/director');
+}
+
 export async function roster(req, res) {
   const race = await getOwnedRace(req);
   const registrations = await Registration.rosterForRace(race.id);

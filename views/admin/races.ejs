@@ -13,7 +13,13 @@
             <td><span class="badge"><%= statusLabel(r.status) %></span></td>
             <td><%= r.director_name || 'Unassigned' %></td>
             <td><%= r.registrations %></td>
-            <td><a href="/director/races/<%= r.id %>/edit">Edit</a> | <a href="/director/races/<%= r.id %>/roster">Roster</a></td>
+            <td>
+              <a href="/director/races/<%= r.id %>/edit">Edit</a> |
+              <a href="/director/races/<%= r.id %>/roster">Roster</a> |
+              <form action="/director/races/<%= r.id %>/delete" method="POST" class="inline-form" data-confirm="Permanently delete <%= r.name %>? This cannot be undone.">
+                <%- include('../partials/csrf') %><button type="submit" class="link-button">Delete</button>
+              </form>
+            </td>
           </tr>
         <% }) %>
       </tbody>

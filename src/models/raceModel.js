@@ -212,6 +212,21 @@ export async function setStatus(id, status, changedBy) {
   }
 }
 
+// Registrations cascade when a race is deleted, so only allow it once none are open.
+export async function remove(id) {
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS n
+       FROM race_registrations rr
+       JOIN race_distances d ON d.id = rr.race_distance_id
+      WHERE d.race_id = $1 AND rr.status <> 'cancelled'`,
+    [id]
+  );
+  if (rows[0].n > 0) {
+    throw new AppError('This race has active registrations. Cancel the race first, then delete it.', 409);
+  }
+  await pool.query('DELETE FROM races WHERE id = $1', [id]);
+}
+
 export async function findDistance(id) {
   const { rows } = await pool.query('SELECT * FROM race_distances WHERE id = $1', [id]);
   return rows[0] ?? null;
