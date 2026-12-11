@@ -12,7 +12,6 @@ import registrationRoutes from './registrationRoutes.js';
 import directorRoutes from './directorRoutes.js';
 
 // One place that lists every route group. app.js only needs to mount this.
-// As you build more features, add their routers here.
 const router = Router();
 
 router.use('/', homeRoutes);
